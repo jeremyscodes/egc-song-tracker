@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  firestore:
+    image: google/cloud-sdk:latest
+    command: >
+      gcloud beta emulators firestore start
+      --host-port=0.0.0.0:8080
+      --project=egc-song-tracker
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  extractor:
+    build: ./extractor
+    environment:
+      - GOOGLE_CLOUD_PROJECT=egc-song-tracker
+      - FIRESTORE_EMULATOR_HOST=firestore:8080
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+    depends_on:
+      firestore:
+        condition: service_healthy
+    volumes:
+      - /tmp:/tmp
+
+  webserver:
+    build: ./webserver
+    ports:
+      - "8000:8000"
+    environment:
+      - GOOGLE_CLOUD_PROJECT=egc-song-tracker
+      - FIRESTORE_EMULATOR_HOST=firestore:8080
+      - PORT=8000
+    depends_on:
+      firestore:
+        condition: service_healthy

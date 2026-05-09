@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EGC Song Tracker{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.x/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen font-sans">
+
+  <!-- Nav -->
+  <nav class="bg-indigo-700 text-white shadow">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="text-lg font-bold tracking-tight">EGC Song Tracker</a>
+      <div class="flex gap-6 text-sm font-medium">
+        <a href="/" class="hover:text-indigo-200">Stats</a>
+        <a href="/by-key" class="hover:text-indigo-200">By Key</a>
+        <a href="/search" class="hover:text-indigo-200">Search</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Period selector (each page overrides this block) -->
+  <div class="max-w-5xl mx-auto px-4 pt-4">
+    {% block period_selector %}{% endblock %}
+  </div>
+
+  <!-- Main content -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="text-center text-xs text-gray-400 py-6">
+    EGC Song Tracker — data updated twice weekly
+  </footer>
+</body>
+</html>

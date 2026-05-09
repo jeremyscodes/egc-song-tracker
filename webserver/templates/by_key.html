@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_period_buttons.html" import period_buttons %}
+
+{% macro period_url(p) %}/by-key?period={{ p }}{% endmacro %}
+
+{% block title %}Songs by Key — EGC Song Tracker{% endblock %}
+
+{% block period_selector %}{{ period_buttons(period, period_url) }}{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Songs by Musical Key</h1>
+
+{% if not groups %}
+  <p class="text-gray-400 text-center py-12">No data for this period.</p>
+{% else %}
+  <!-- Chart -->
+  <div class="bg-white rounded-lg shadow p-4 mb-8">
+    <canvas id="keyChart" height="80"></canvas>
+  </div>
+
+  <script>
+    const labels = {{ groups | map(attribute='key') | list | tojson }};
+    const counts = {{ groups | map(attribute='total_plays') | list | tojson }};
+    new Chart(document.getElementById('keyChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Plays',
+          data: counts,
+          backgroundColor: 'rgba(99, 102, 241, 0.7)',
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+      }
+    });
+  </script>
+
+  <!-- Groups -->
+  <div class="space-y-6">
+    {% for group in groups %}
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div class="bg-indigo-600 text-white px-4 py-2 flex justify-between items-center">
+        <span class="font-bold text-lg">{{ group.key }}</span>
+        <span class="text-sm opacity-80">{{ group.total_plays }} play{{ 's' if group.total_plays != 1 }}</span>
+      </div>
+      <ul class="divide-y divide-gray-100">
+        {% for song in group.songs %}
+        <li class="px-4 py-2 flex justify-between text-sm">
+          <span>{{ song.song_title }}</span>
+          <span class="text-indigo-600 font-semibold">{{ song.total_plays }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
